@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peptide Evidence Overview (updated Dec 2026)</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0e0e0d;--card:#181816;--raised:#222220;--input:#1c1c1a;
+  --t1:#f0efe8;--t2:#a8a8a0;--t3:#68685f;
+  --b1:rgba(255,255,255,.07);--b2:rgba(255,255,255,.15);--b3:rgba(255,255,255,.3);
+  --rm:8px;--rl:14px;
+  --green-d:#1b3a0e;--green-t:#a8d878;
+  --blue-d:#102446;--blue-t:#7ab4f0;
+  --purple-d:#1e1640;--purple-t:#a9a3f0;
+  --amber-d:#33210a;--amber-t:#e0b060;
+  --red-d:#341212;--red-t:#e68a8a;
+  --teal-d:#0a2a22;--teal-t:#66cdaa;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;line-height:1.5}
+a{color:var(--blue-t)}
+.page{max-width:1180px;margin:0 auto;padding:2rem 1.5rem 4rem}
+h1{font-size:21px;font-weight:500;margin-bottom:4px}
+.sub{font-size:13px;color:var(--t2);max-width:760px;line-height:1.6;margin-bottom:1rem}
+.stamp{display:inline-block;font-size:11px;color:var(--teal-t);background:var(--teal-d);padding:3px 10px;border-radius:20px;margin-bottom:1rem}
+.banner{background:var(--amber-d);border:.5px solid rgba(224,176,96,.4);border-radius:var(--rl);padding:12px 16px;margin-bottom:1.25rem;font-size:12.5px;color:var(--amber-t);line-height:1.6}
+.banner b{font-weight:500;color:#f2cf90}
+.banner button{background:none;border:none;color:#f2cf90;text-decoration:underline;cursor:pointer;font-size:12.5px;padding:0}
+.tabs{display:flex;gap:6px;margin-bottom:1.25rem;border-bottom:.5px solid var(--b1);padding-bottom:10px;flex-wrap:wrap}
+.tab{font-size:13px;padding:7px 16px;border-radius:20px;border:.5px solid var(--b1);background:var(--card);color:var(--t2);cursor:pointer}
+.tab:hover{color:var(--t1);border-color:var(--b2)}
+.tab.on{background:var(--raised);color:var(--t1);border-color:var(--b3);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:1rem}
+.li{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--t2)}
+.ld{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:.75rem;align-items:center}
+.search{flex:1;min-width:200px;font-size:13px;padding:8px 14px;border-radius:var(--rm);border:.5px solid var(--b2);background:var(--input);color:var(--t1);outline:none}
+.search::placeholder{color:var(--t3)}
+.search:focus{border-color:var(--b3)}
+.chip{font-size:12px;padding:6px 13px;border-radius:20px;border:.5px solid var(--b1);background:var(--card);color:var(--t2);cursor:pointer}
+.chip:hover{color:var(--t1);border-color:var(--b2)}
+.chip.on{background:var(--raised);color:var(--t1);border-color:var(--b3);font-weight:500}
+.count{font-size:12px;color:var(--t3);margin:.5rem 0 1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.div{font-size:10px;font-weight:500;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;padding:8px 0 4px;border-bottom:.5px solid var(--b1);margin-bottom:4px;grid-column:1/-1}
+.wrap{perspective:1000px;height:172px;cursor:pointer}
+.inner{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d}
+.wrap.flip .inner{transform:rotateY(180deg)}
+.front,.back{position:absolute;inset:0;border-radius:var(--rl);border:.5px solid var(--b1);padding:15px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.front{background:var(--card);display:flex;flex-direction:column;justify-content:space-between;transition:border-color .15s}
+.wrap:hover .front{border-color:var(--b2)}
+.back{background:var(--raised);border-color:var(--b2);transform:rotateY(180deg);display:flex;flex-direction:column;gap:6px}
+.nm{font-size:14px;font-weight:500;line-height:1.3;margin-bottom:2px}
+.aka{font-size:11px;color:var(--t2)}
+.cat{font-size:11px;color:var(--t3);margin-top:1px}
+.ft{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.hint{font-size:10px;color:var(--t3)}
+.badge{font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px;white-space:nowrap;display:inline-block}
+.b-approved{background:var(--green-d);color:var(--green-t)}
+.b-phase3{background:var(--blue-d);color:var(--blue-t)}
+.b-phase2{background:var(--purple-d);color:var(--purple-t)}
+.b-limited{background:var(--amber-d);color:var(--amber-t)}
+.b-preclinical{background:var(--red-d);color:var(--red-t)}
+.b-tested{background:var(--green-d);color:var(--green-t)}
+.b-physio{background:var(--amber-d);color:var(--amber-t)}
+.b-untested{background:var(--red-d);color:var(--red-t)}
+.newtag{font-size:10px;padding:1px 7px;border-radius:20px;background:var(--teal-d);color:var(--teal-t);font-weight:500;margin-left:6px;vertical-align:middle}
+.updtag{font-size:10px;padding:1px 7px;border-radius:20px;background:var(--blue-d);color:var(--blue-t);font-weight:500;margin-left:6px;vertical-align:middle}
+.cf{font-size:10px;padding:3px 9px;border-radius:20px;white-space:nowrap;display:inline-block;border:.5px solid var(--b2);color:var(--t2)}
+.cf-strong{border-color:rgba(168,216,120,.5);color:var(--green-t)}
+.cf-moderate{border-color:rgba(122,180,240,.5);color:var(--blue-t)}
+.cf-weak{border-color:rgba(224,176,96,.5);color:var(--amber-t)}
+.cf-veryweak,.cf-none{border-color:rgba(230,138,138,.5);color:var(--red-t)}
+.bl{font-size:10px;font-weight:500;color:var(--t3);letter-spacing:.06em;text-transform:uppercase}
+.br{font-size:11.5px;color:var(--t2);line-height:1.45;display:flex;gap:6px}
+.br span:last-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bp{color:#7ab84a;flex-shrink:0}.bn{color:#cf6060;flex-shrink:0}
+.bm{font-size:11px;color:var(--t3);margin-top:auto}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:100;align-items:center;justify-content:center;padding:1.25rem}
+.ov.open{display:flex}
+.modal{background:var(--raised);border:.5px solid var(--b2);border-radius:var(--rl);width:100%;max-width:700px;max-height:88vh;overflow-y:auto;padding:28px 28px 24px;position:relative;scrollbar-width:thin}
+.modal::-webkit-scrollbar{width:5px}.modal::-webkit-scrollbar-thumb{background:var(--b2);border-radius:3px}
+.x{position:absolute;top:16px;right:18px;font-size:20px;color:var(--t3);cursor:pointer;background:none;border:none;line-height:1;padding:4px}
+.x:hover{color:var(--t1)}
+.mn{font-size:20px;font-weight:500;margin-bottom:4px;padding-right:36px}
+.ma{font-size:13px;color:var(--t2);margin-bottom:3px}
+.mc{font-size:12px;color:var(--t3);margin-bottom:14px}
+.mb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.ms{font-size:10px;font-weight:500;color:var(--t3);letter-spacing:.07em;text-transform:uppercase;margin:18px 0 8px}
+.mr{font-size:13.5px;line-height:1.65;display:flex;gap:10px;margin-bottom:6px}
+.mp{color:#7ab84a;flex-shrink:0;font-size:15px}.mg{color:#cf6060;flex-shrink:0;font-size:15px}.mi{color:#5a98d8;flex-shrink:0;font-size:15px}
+.chipx{display:inline-block;font-size:11px;background:var(--purple-d);color:var(--purple-t);padding:3px 10px;border-radius:20px;margin:3px 3px 0 0}
+button.chipx{border:none;cursor:pointer;font-family:inherit}
+button.chipx:hover{filter:brightness(1.3)}
+.box{border-radius:var(--rm);padding:10px 14px;font-size:13px;margin-top:14px;line-height:1.6}
+.bx-w{background:var(--amber-d);border:.5px solid rgba(224,176,96,.35);color:var(--amber-t)}
+.bx-p{background:var(--blue-d);border:.5px solid rgba(122,180,240,.35);color:var(--blue-t)}
+.bx-r{background:var(--card);border:.5px solid var(--b2);color:var(--t2)}
+.bx-s{background:var(--card);border:.5px solid var(--b1);color:var(--t2);font-size:12.5px}
+.none{grid-column:1/-1;text-align:center;padding:4rem;font-size:14px;color:var(--t3)}
+.panel{background:var(--card);border:.5px solid var(--b1);border-radius:var(--rl);padding:18px 20px;margin-bottom:12px}
+.panel h3{font-size:14px;font-weight:500;margin-bottom:8px}
+.panel li{font-size:13px;color:var(--t2);line-height:1.6;margin-left:18px;margin-bottom:5px}
+.panel p{font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:6px}
+.foot{margin-top:2.5rem;border-top:.5px solid var(--b1);padding-top:1.25rem}
+.foot h2{font-size:14px;font-weight:500;margin-bottom:8px}
+.foot p,.foot li{font-size:12px;color:var(--t2);line-height:1.65}
+.foot ul{margin:6px 0 12px 18px}
+.src{columns:2;column-gap:28px}
+.src li{break-inside:avoid;margin-bottom:5px;font-size:11.5px}
+@media(max-width:700px){.page{padding:1rem 1rem 3rem}.grid{grid-template-columns:1fr 1fr}.modal{padding:20px 18px}.src{columns:1}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Peptide evidence overview</h1>
+  <span class="stamp">Data verified December 12, 2026</span>
+  <p class="sub">Approved, late-stage, and experimental peptides rated by the quality of human evidence, plus the popular stacks and whether anyone has ever tested them together. Tap a card to flip it, tap again for the full breakdown. Every card carries an evidence-confidence rating and a note on how reliable its sources are.</p>
+
+  <div class="banner" role="note">
+    <b>Disclaimer.</b> Educational information only. This is not medical advice and not a recommendation to use any substance. Most compounds here are not approved for the uses discussed, many are sold as "research chemicals" with no quality control, and the legal status of several changed repeatedly in 2026. No dosing or protocols are given on purpose. Speak with a licensed clinician before any decision. <button onclick="openDisclaimer()">Read the full disclaimer</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" id="tab-peptides" onclick="setView('peptides')">Peptides</button>
+    <button class="tab" id="tab-stacks" onclick="setView('stacks')">Stacks</button>
+    <button class="tab" id="tab-changes" onclick="setView('changes')">What changed</button>
+  </div>
+
+  <div id="v-peptides">
+    <div class="legend">
+      <span class="li"><span class="ld" style="background:#4a8c2a"></span>Approved (any use)</span>
+      <span class="li"><span class="ld" style="background:#2a5a9c"></span>Phase 3 data</span>
+      <span class="li"><span class="ld" style="background:#5a4ab0"></span>Phase 2 data</span>
+      <span class="li"><span class="ld" style="background:#9a6a1a"></span>Limited, small or mixed human data</span>
+      <span class="li"><span class="ld" style="background:#9a3030"></span>No human intervention data</span>
+    </div>
+    <div class="bar">
+      <input class="search" id="search" type="text" placeholder="Search name, class, tag..." oninput="onSearch()">
+      <button class="chip on" data-t="all" onclick="setTier('all',this)">All</button>
+      <button class="chip" data-t="approved" onclick="setTier('approved',this)">Approved</button>
+      <button class="chip" data-t="phase3" onclick="setTier('phase3',this)">Phase 3</button>
+      <button class="chip" data-t="phase2" onclick="setTier('phase2',this)">Phase 2</button>
+      <button class="chip" data-t="limited" onclick="setTier('limited',this)">Limited</button>
+      <button class="chip" data-t="preclinical" onclick="setTier('preclinical',this)">No human data</button>
+    </div>
+    <div class="bar">
+      <button class="chip on" data-g="all" onclick="setGroup('all',this)">All topics</button>
+      <button class="chip" data-g="metabolic" onclick="setGroup('metabolic',this)">Weight and metabolic</button>
+      <button class="chip" data-g="gh" onclick="setGroup('gh',this)">GH axis</button>
+      <button class="chip" data-g="repair" onclick="setGroup('repair',this)">Repair and immune</button>
+      <button class="chip" data-g="brain" onclick="setGroup('brain',this)">Brain and sleep</button>
+      <button class="chip" data-g="longevity" onclick="setGroup('longevity',this)">Longevity and mito</button>
+      <button class="chip" data-g="repro" onclick="setGroup('repro',this)">Sexual and repro</button>
+    </div>
+    <div class="count" id="count"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div id="v-stacks" style="display:none">
+    <div class="panel">
+      <h3>How to read the stacks</h3>
+      <p>A stack is only as good as the evidence that the combination works better, or is at least safe, together. Three honest categories: combinations that have been tested in randomized trials, combinations with a real physiological rationale and human data on closely related compounds, and combinations that have never been tested together in any controlled human study (the large majority of what is marketed).</p>
+    </div>
+    <div class="legend">
+      <span class="li"><span class="ld" style="background:#4a8c2a"></span>Combination tested in randomized trials</span>
+      <span class="li"><span class="ld" style="background:#9a6a1a"></span>Rationale plus human data on related compounds</span>
+      <span class="li"><span class="ld" style="background:#9a3030"></span>Never tested as a combination</span>
+    </div>
+    <div class="bar">
+      <button class="chip on" data-s="all" onclick="setStackTier('all',this)">All stacks</button>
+      <button class="chip" data-s="tested" onclick="setStackTier('tested',this)">Tested in RCTs</button>
+      <button class="chip" data-s="physio" onclick="setStackTier('physio',this)">Rationale only</button>
+      <button class="chip" data-s="untested" onclick="setStackTier('untested',this)">Never tested</button>
+    </div>
+    <div class="grid" id="sgrid"></div>
+  </div>
+
+  <div id="v-changes" style="display:none"></div>
+
+  <div class="foot">
+    <h2>Disclaimer</h2>
+    <p id="foot-disc"></p>
+    <h2 style="margin-top:14px">How this was built</h2>
+    <p>Regulatory status and trial results were checked against company releases, FDA and journal pages, PubMed, and ClinicalTrials.gov where reachable. Where a claim rested only on a vendor site, a clinic blog, or a single aggregator, it is either excluded or marked as unverified on the card. Vote counts from the July 2026 FDA advisory committee come from secondary reporting that was consistent across several outlets but was not checked against the FDA meeting record.</p>
+    <h2 style="margin-top:14px">Not covered yet</h2>
+    <p>PEG-MGF, IGF-1 LR3, follistatin, FOXO4-DRI, pinealon, thymosin beta-4 full-length eye-drop program details, and other less common compounds. Not covered because I could not find solid human data to summarize, not because they are safe.</p>
+    <h2 style="margin-top:14px">Sources</h2>
+    <ul class="src" id="srclist"></ul>
+  </div>
+</div>
+
+<div class="ov" id="ov" onclick="ovClick(event)">
+  <div class="modal"><button class="x" onclick="closeModal()" aria-label="Close">x</button><div id="mc"></div></div>
+</div>
+
+<script>
+const peptides = [
+{id:"sema",name:"Semaglutide (injectable)",aka:"Ozempic / Wegovy",tier:"approved",group:"metabolic",category:"GLP-1 receptor agonist",upd:true,conf:"strong",
+ tags:["Weight loss","T2D","Cardiovascular","Phase 3 RCTs"],
+ reg:"FDA approved for type 2 diabetes, chronic weight management, and cardiovascular risk reduction in people with established CVD. FDA ordered a class-wide GLP-1 label update for NAION (optic nerve) risk in November 2026.",
+ pros:["Largest human evidence base of any peptide: multiple Phase 3 programs, tens of thousands of participants","Roughly 13 percentage points more weight loss than placebo at 68 weeks in meta-analysis of trials","SELECT trial in obesity with established CVD: major cardiovascular events HR 0.80 (0.72 to 0.90), all-cause mortality HR 0.81 (0.71 to 0.93)","HbA1c lowered by about 1.5 points vs placebo in type 2 diabetes","Years of post-marketing safety data across indications"],
+ cons:["Estimated 25 to 45 percent of weight lost is lean mass, not only fat","Weight regain after stopping: pooled mean +9.7 kg for semaglutide/tirzepatide in a 2025 meta-analysis","GI side effects (nausea, vomiting, diarrhea) are common and often dose-limiting","NAION: EMA called it a very rare side effect (up to 1 in 10,000); an FDA Sentinel analysis found no significant increase (HR 1.19, CI 0.91 to 1.54) yet FDA still ordered class-wide warnings in Nov 2026, so the question is contested","Pancreatitis, gallbladder disease, and a thyroid C-cell warning (from rodent data); cost and access"],
+ synergies:["Resistance training","High-protein diet","Bimagrumab (see stacks)"],
+ warning:"Compounded or 'research' semaglutide from unregulated sources is a real safety problem: FDA has repeatedly warned about dosing errors and impurities.",
+ pipeline:null,
+ evidence:"STEP 1-5, SELECT, SUSTAIN programs. Pooled analyses: PMC12151102, Obesity Reviews 2025 (weight regain), PubMed 39719170 (body composition).",
+ src:"Primary: peer-reviewed RCTs and meta-analyses. NAION regulatory detail is from news coverage of FDA's November 2026 announcement; read the FDA Drug Safety Communication for exact label wording."},
+
+{id:"oralsema",name:"Oral semaglutide 25 mg (Wegovy pill)",aka:"First oral GLP-1 approved for obesity",tier:"approved",group:"metabolic",category:"Oral GLP-1 receptor agonist (peptide)",isNew:true,conf:"moderate",
+ tags:["Oral","Weight loss","Approved Dec 2025"],
+ reg:"FDA approved December 22, 2025 for weight reduction, long-term weight maintenance, and reducing major cardiovascular events (the CV indication draws on the SELECT trial).",
+ pros:["First GLP-1 pill approved specifically for obesity in the US","OASIS-4 (64 weeks, n=307): about 14% weight loss vs about 2% placebo for all randomized (treatment-policy), 16.6% vs 2.7% if everyone stayed on treatment","About one in three adherent participants lost 20% or more","No injection needed","Safety base shared with injectable semaglutide"],
+ cons:["The pivotal obesity trial was small (n=307) compared with injectable programs","Sources report different headline numbers depending on whether non-adherent participants are counted; the adherent figure flatters the drug","GI adverse events (nausea, vomiting, constipation) were the most common","Class-wide NAION label warning applies","I did not find a head-to-head comparison against injectable semaglutide or tirzepatide"],
+ synergies:["Resistance training","High-protein diet"],
+ warning:null,pipeline:null,
+ evidence:"OASIS program (OASIS-4 pivotal, n=307) plus SELECT for the CV indication. Reported by AJMC, HCPLive, Applied Clinical Trials.",
+ src:"Approval date is consistent across multiple trade outlets; efficacy numbers come from the company release as relayed by trade press. Read the label for administration instructions."},
+
+{id:"tirz",name:"Tirzepatide",aka:"Mounjaro / Zepbound",tier:"approved",group:"metabolic",category:"GIP + GLP-1 dual agonist",upd:true,conf:"strong",
+ tags:["Weight loss","T2D","Sleep apnea","CV outcomes"],
+ reg:"FDA approved for type 2 diabetes (Mounjaro) and for chronic weight management and obstructive sleep apnea with obesity (Zepbound). Class-wide NAION labeling review applies to GLP-1 receptor agonists; check the current tirzepatide label.",
+ pros:["Head-to-head in obesity (SURMOUNT-5): about 20.2% vs 13.7% weight loss vs semaglutide","Best-in-class HbA1c lowering in network meta-analysis (about 2.3 points vs placebo)","SURPASS-CVOT vs dulaglutide (T2D with ASCVD): MACE HR 0.92 (0.83 to 1.01), non-inferior, superiority not shown (p=0.09)","All-cause mortality HR about 0.84 vs dulaglutide, but this was not multiplicity-controlled, so treat it as hypothesis-generating","Dual GIP + GLP-1 mechanism"],
+ cons:["Same lean-mass loss concern as semaglutide (about 25 to 45% of loss)","GI adverse events 42.5% vs 35.9% for dulaglutide in SURPASS-CVOT","Weight regain after stopping","No placebo-controlled hard-outcome CV trial in obesity published in the sources I found","Cost and access"],
+ synergies:["Resistance training","High-protein diet","Bimagrumab (see stacks)"],
+ warning:null,pipeline:null,
+ evidence:"SURMOUNT 1-5, SURPASS 1-6, SURPASS-CVOT (NEJM Dec 2025 per secondary reports).",
+ src:"Strong for weight and glucose outcomes. CVOT figures come from an ACC journal scan and trade press; the all-cause mortality number is secondary and not formally powered."},
+
+{id:"orfor",name:"Orforglipron (Foundayo)",aka:"Oral small-molecule GLP-1 agonist (not a peptide)",tier:"approved",group:"metabolic",category:"Oral non-peptide GLP-1 receptor agonist",isNew:true,upd:true,conf:"strong",
+ tags:["Oral pill","Not a peptide","Approved 2026"],
+ reg:"FDA approved April 1, 2026 for chronic weight management (national priority voucher pilot). A type 2 diabetes approval on December 11, 2026 is reported by trade outlets with a new NAION warning; confirm on the label.",
+ pros:["Phase 3 ATTAIN-1 (72 weeks, NEJM 2025): -11.2% (36 mg) vs -2.1% placebo","Small molecule, so no peptide manufacturing constraints and no injection","Consistent GLP-1-class safety profile across ATTAIN and ACHIEVE programs","Evidence in obesity, in type 2 diabetes with obesity (ATTAIN-2, Lancet), and in early type 2 diabetes (ACHIEVE-1)"],
+ cons:["Weight loss is lower than the strongest injectables","GI adverse events are not avoided by going oral","Approved tablet strengths (0.8 to 17.2 mg) differ from the Phase 3 trial doses (6 to 36 mg); check the label for the real dose-response","NAION warning reported on the diabetes label","Included here because it is discussed alongside peptides; it is not one"],
+ synergies:["Resistance training","High-protein diet"],
+ warning:null,pipeline:null,
+ evidence:"ATTAIN-1 (NEJM 2025), ATTAIN-2 (Lancet 2025), ACHIEVE-1 (NEJM 2025).",
+ src:"Trial data are peer reviewed. Approval dates come from Drugs.com history and trade press; the December 2026 diabetes approval is one day old as of this build, so verify it."},
+
+{id:"brem",name:"Bremelanotide (PT-141)",aka:"Vyleesi",tier:"approved",group:"repro",category:"Melanocortin receptor agonist (MC4R)",conf:"moderate",
+ tags:["Sexual desire","HSDD","FDA approved 2019"],
+ reg:"FDA approved June 2019 for acquired, generalized hypoactive sexual desire disorder in premenopausal women. Not approved for men.",
+ pros:["Real Phase 3 program and an FDA review behind it","Central, non-hormonal mechanism","Improvements in desire and distress scores vs placebo in the RECONNECT program","As-needed injection rather than daily dosing","Male data exist but are limited to early studies"],
+ cons:["Transient blood pressure rise and heart rate change","Nausea in a large minority; flushing and headache","Skin hyperpigmentation with repeated use (MC1R activity)","Modest effect sizes; many people do not respond","Not studied well in men or after menopause"],
+ synergies:["Counseling (HSDD is multifactorial)"],
+ warning:"Avoid with uncontrolled hypertension or cardiovascular disease. Do not confuse it with melanotan II, which is a different, unapproved compound.",
+ pipeline:null,
+ evidence:"RECONNECT Phase 3 trials; PMC8788464 review.",
+ src:"Regulatory and trial facts from a peer-reviewed review plus FDA record. Exact responder percentages vary by source, so none are given here."},
+
+{id:"tesa",name:"Tesamorelin",aka:"Egrifta",tier:"approved",group:"gh",category:"GHRH analog (44 amino acids)",isNew:true,conf:"moderate",
+ tags:["GHRH analog","HIV lipodystrophy","Visceral fat"],
+ reg:"FDA approved for reduction of excess abdominal fat in HIV-infected adults with lipodystrophy. Any other use is off-label and mostly unstudied. (Approval wording is from the label as I know it; confirm on the current label.)",
+ pros:["The best-validated GHRH analog: randomized, placebo-controlled trials in about 400 people (visceral fat about 18% lower vs placebo, no meaningful glucose disturbance in the pivotal data)","A 6-month randomized trial (n=50) found visceral fat -42 cm2 vs placebo","TESLA, a 12-month randomized trial in HIV with fatty liver (Lancet HIV 2019): authors concluded it might benefit liver fat, with histology still unproven","Shows what a real GH-axis peptide evidence package looks like, as a benchmark for CJC-1295"],
+ cons:["Approved only for HIV-associated abdominal fat, not general weight loss, anti-aging, or muscle gain","Visceral fat returns after stopping (a known label feature)","Raises IGF-1, so glucose and cancer-screening considerations apply","A cognition trial in HIV (n=73, open label) was found but its result was not in the sources I read","Cost; not a proof that CJC-1295 or other GHRH analogs behave the same way"],
+ synergies:[],
+ warning:null,pipeline:null,
+ evidence:"Pivotal RCT (n=404), 6-month RCT (n=50, JAMA 2014), TESLA (Lancet HIV 2019, PubMed 31611038).",
+ src:"Trial results are from PubMed-indexed RCTs. The FDA indication is stated from regulatory background and not re-verified in this build."},
+
+{id:"elam",name:"Elamipretide (SS-31)",aka:"Forzinity",tier:"approved",group:"longevity",category:"Mitochondria-targeted tetrapeptide",isNew:true,conf:"weak",
+ tags:["Barth syndrome","Mitochondrial","Accelerated approval"],
+ reg:"FDA accelerated approval September 19, 2025 for Barth syndrome (patients 30 kg or more), based on a surrogate endpoint (knee extensor strength). A confirmatory randomized trial is required.",
+ pros:["First approved drug for Barth syndrome, a rare mitochondrial disease","Proof that a mitochondria-targeted peptide can reach approval","Once-daily subcutaneous injection","Mostly mild injection-site reactions in trials"],
+ cons:["Evidence base is very thin: FDA's trial snapshot describes a 12-patient, single-site study whose randomized portion did not beat placebo on walk-test or fatigue endpoints","Approval rests on a surrogate marker 'reasonably likely' to predict benefit, not proven clinical benefit","Sources disagree on which trial carried the approval (the FDA snapshot vs reports citing TAZPOWER); read the label","Approval for a rare disease says nothing about anti-aging or general energy claims often attached to SS-31","Serious reactions have been reported"],
+ synergies:[],
+ warning:"Not evidence for use outside Barth syndrome. Gray-market SS-31 sold for 'longevity' has no supporting human data.",
+ pipeline:"Post-approval confirmatory trial required; sponsor working on expanded pediatric use.",
+ evidence:"FDA press announcement and Drug Trials Snapshot for Forzinity.",
+ src:"FDA primary pages for approval facts. Trial detail conflicts between sources, which is itself informative."},
+
+{id:"oxy",name:"Oxytocin",aka:"Pitocin (obstetric); intranasal off-label",tier:"approved",group:"brain",category:"Neuropeptide hormone",isNew:true,conf:"weak",
+ tags:["Obstetrics","Intranasal","Autism trials","Social behavior"],
+ reg:"Approved as an injectable for obstetric uses. Intranasal oxytocin for behavior or mood is off-label and not approved; unregulated nasal products exist.",
+ pros:["Decades of reliable use in labor and postpartum care (injectable)","A 2024 meta-analysis of 54 studies (n=2,593) found a small improvement on one clinician global measure in autism","Short-term intranasal studies suggest the peptide has measurable acute effects on some social tasks"],
+ cons:["A 2026 meta-analysis of 12 RCTs (n=733) found no significant effect of intranasal oxytocin on social functioning in autism","A 2025 dose-response meta-analysis of 12 RCTs (n=498) also found no significant overall effect","Whether nasal doses reach the brain meaningfully is debated","Results vary by dose, age, and sex; the subgroup signals are exploratory","Unregulated nasal sprays are a purity and dosing risk"],
+ synergies:[],
+ warning:null,pipeline:null,
+ evidence:"Systematic reviews and meta-analyses: PMC11813649 (dose-response), Springer 2024 meta-analysis, 2026 meta-analysis of 12 RCTs.",
+ src:"Strong for the negative finding (several independent meta-analyses). Obstetric use is standard practice and not re-researched here."},
+
+{id:"reta",name:"Retatrutide",aka:"LY3437943",tier:"phase3",group:"metabolic",category:"GIP + GLP-1 + glucagon triple agonist",upd:true,conf:"strong",
+ tags:["Weight loss","T2D","Five Phase 3 readouts","Not approved","Sponsor topline"],
+ reg:"NOT approved. Lilly says it is completing the CMC package and plans to submit a Biologics License Application in Q1 2027. Lilly states retatrutide is legally available only to clinical-trial participants.",
+ pros:["TRIUMPH-1 (n=2,339, 80 weeks): -28.3% (12 mg), -25.9% (9 mg), -19.0% (4 mg) vs -2.2% placebo; 45% of the 12 mg group lost 30% or more","More conservative treatment-regimen estimand (regardless of adherence): -25.0% (12 mg) vs -3.9% placebo","TRIUMPH-2 (T2D, n=1,152): -20.8% (12 mg) vs -4.0% placebo, A1C down 1.4 to 1.6 points vs 0.2","TRIUMPH-3 (severe obesity + CVD, n=1,949): -22.6% vs -3.2%","Phase 2a in Nature Medicine showed liver-fat reduction (MASH signal)"],
+ cons:["Dysesthesia (abnormal skin sensations) in 12.5% on 12 mg vs 0.9% placebo in TRIUMPH-1, and 4.5 to 7.3% in TRIUMPH-2; mostly mild and resolved, but it is a new signal for this drug","Discontinuation for adverse events: 11.3% (12 mg) vs 4.9% placebo in TRIUMPH-1; 13.5% vs 4.8% in TRIUMPH-3","TRIUMPH-3 was not powered for CV outcomes: MACE-5 HR 0.82 (0.55 to 1.22), MACE-3 HR 1.12 (0.64 to 1.96), so no cardiovascular benefit is shown","The 104-week 30.3% figure is a pre-specified extension in 532 participants who tolerated the drug and had BMI 35 or more, not the whole trial","Nausea up to about 42%, vomiting up to about 25%; lean-mass data not in the releases I read; long-term safety unknown"],
+ synergies:["Resistance training","High-protein diet"],
+ warning:"Any retatrutide sold online today is unregulated, not Lilly's product, and may be mislabeled, contaminated, or underdosed. There is no legal retail source.",
+ pipeline:"BLA submission planned Q1 2027. Programs also cover knee osteoarthritis pain, sleep apnea, CV and renal outcomes, liver disease, and chronic low back pain.",
+ evidence:"Lilly releases: TRIUMPH-1 (May 21, 2026), TRIUMPH-2 and TRIUMPH-3 (July 23, 2026), TRIUMPH-4 and TRANSCEND-T2D-1 earlier. NEJM Phase 2 (2023). Nature Medicine Phase 2a MASH (2024).",
+ src:"Numbers are taken from Lilly's own press releases (sponsor-reported topline). Peer-reviewed publication of the Phase 3 trials is still pending, so treat details as provisional."},
+
+{id:"cagrisema",name:"CagriSema",aka:"Cagrilintide + semaglutide 2.4 mg",tier:"phase3",group:"metabolic",category:"Amylin analog + GLP-1 fixed combination",upd:true,conf:"strong",
+ tags:["Weight loss","T2D","NDA filed","Decision pending"],
+ reg:"NOT approved as of December 12, 2026. Novo Nordisk submitted its FDA application December 18, 2025 and has said it expects a decision in Q4 2026; no decision had been announced in the sources I checked.",
+ pros:["REDEFINE 1 (NEJM 2025, n=3,417): -20.4% vs -3.0% placebo at 68 weeks; about 60% of participants lost 20% or more in the on-treatment reporting","REDEFINE 2 (T2D): -13.7% vs -3.4%","88% of people with prediabetes returned to normal glucose","Adds a complementary amylin mechanism to GLP-1","Large trials with a regulatory filing already in review"],
+ cons:["GI adverse events in 79.6% vs 39.9% on placebo, which is high","The incremental benefit vs semaglutide alone is moderate relative to the added tolerability burden","Two active ingredients; cagrilintide itself is not approved and FDA has said it cannot legally be compounded","Long-term lean-mass data are not well characterized","No decision yet, so the label (warnings, doses) is unknown"],
+ synergies:["Resistance training","High-protein diet"],
+ warning:null,
+ pipeline:"FDA decision expected around Q4 2026. A further Phase 3 head-to-head against tirzepatide in T2D is registered.",
+ evidence:"REDEFINE 1 and 2 (NEJM, June 2025). Company release on NDA filing.",
+ src:"Peer-reviewed Phase 3. Status wording comes from Novo's statements as relayed by trade sources; confirm on FDA or Novo pages for anything after December 12, 2026."},
+
+{id:"cagri",name:"Cagrilintide (monotherapy)",aka:"Long-acting amylin analog",tier:"phase3",group:"metabolic",category:"Amylin receptor agonist",isNew:true,conf:"moderate",
+ tags:["Amylin","Phase 3 arm","RENEW program"],
+ reg:"NOT approved. Phase 3 RENEW program for monotherapy has started; REDEFINE 1 included a cagrilintide-alone arm. FDA has said cagrilintide cannot legally be used in compounded products.",
+ pros:["REDEFINE 1 arm: -11.5% vs -3.0% placebo at 68 weeks (all randomized); -11.8% vs -2.3% if adherent","31.6% reached 15% or more weight loss vs 4.7% on placebo","Different mechanism (satiety, slowed gastric emptying) from GLP-1","Phase 2 had shown -10.8% at 26 weeks"],
+ cons:["Weaker than semaglutide or tirzepatide monotherapy","GI adverse events typical of weight-loss peptides","Dedicated monotherapy Phase 3 (RENEW) has not read out in the sources I found","Gray-market 'cagrilintide' is unregulated","Long-term safety unknown"],
+ synergies:["Semaglutide (this is the CagriSema logic)"],
+ warning:null,
+ pipeline:"RENEW Phase 3 monotherapy program in progress.",
+ evidence:"REDEFINE 1 monotherapy sub-analysis (EASD 2025); Phase 2 vs liraglutide.",
+ src:"Sub-analysis of a published Phase 3 trial, relayed by company and trade sources. Moderate confidence."},
+
+{id:"mazdu",name:"Mazdutide",aka:"IBI362",tier:"phase3",group:"metabolic",category:"GLP-1 + glucagon dual agonist",upd:true,conf:"moderate",
+ tags:["Weight loss","China","GLORY-1","Phase 3"],
+ reg:"Reported approved in China in 2025 for weight management (exact date not independently confirmed). Not approved by FDA or EMA.",
+ pros:["GLORY-1 (NEJM 2025, Phase 3, n=610 Chinese adults): -10.09% (4 mg) and -12.55% (6 mg) at 32 weeks vs +0.45% placebo","Continued to about -11% and -14% by 48 weeks in follow-up reports","Adolescent Phase 1b data published","Peer-reviewed in a top journal"],
+ cons:["Correction from my earlier version: GLORY-1 is a Phase 3 trial, not Phase 2","Single-country population; generalizability to other ethnicities and BMIs is unproven","Shorter than the 68 to 80 week Western pivotal trials","GI adverse events consistent with the class","Not available outside China"],
+ synergies:["Resistance training"],
+ warning:null,
+ pipeline:"Global development ongoing.",
+ evidence:"GLORY-1 (NEJM, PubMed 40421736).",
+ src:"Trial is peer reviewed. The approval date and details come from company-linked coverage and were not independently verified."},
+
+{id:"amyc",name:"Amycretin",aka:"NN9487 / single-molecule GLP-1 + amylin",tier:"phase2",group:"metabolic",category:"Unimolecular GLP-1 and amylin agonist",conf:"weak",
+ tags:["Oral and injectable","Phase 1b/2a","Lancet 2025"],
+ reg:"NOT approved. Novo Nordisk reports moving into Phase 3 for obesity and type 2 diabetes.",
+ pros:["First single molecule combining GLP-1 and amylin agonism","Phase 1b/2a subcutaneous (Lancet 2025, n=125): clear weight loss vs placebo with no plateau at trial end","Oral Phase 1: about -10.4% (50 mg) and -13.1% (2 x 50 mg) at 12 weeks vs -1.2% placebo","Oral and injectable versions both in development"],
+ cons:["Early-phase data in small groups","High GI event rates typical of the class","12-week oral data say little about durability","Lean-mass and long-term safety data absent","Phase 3 results do not exist yet"],
+ synergies:["Resistance training"],
+ warning:null,
+ pipeline:"Phase 3 program started.",
+ evidence:"Two Lancet papers (June 2025): subcutaneous Phase 1b/2a and oral Phase 1.",
+ src:"Peer-reviewed early-phase trials, sponsor-run. Weak because of size and duration."},
+
+{id:"survo",name:"Survodutide",aka:"BI 456906",tier:"phase2",group:"metabolic",category:"Glucagon + GLP-1 dual agonist",conf:"moderate",
+ tags:["Weight loss","MASH","SYNCHRONIZE Phase 3"],
+ reg:"NOT approved. Phase 3 SYNCHRONIZE program ongoing.",
+ pros:["Phase 2 (46 weeks): -14.9% (4.8 mg) vs -2.8% placebo in obesity","Glucagon activity gives a strong liver-fat signal relevant to MASH","Published and indexed (PubMed 38330987)","Phase 3 baseline papers appearing in 2026"],
+ cons:["No Phase 3 efficacy results yet","GI tolerability issues typical of the class","Glucagon agonism may add lean-mass or heart-rate questions that are not yet characterized","No outcomes data","Smaller sponsor than the leaders in the field"],
+ synergies:["Resistance training"],
+ warning:null,
+ pipeline:"SYNCHRONIZE Phase 3 for obesity and T2D; MASH program in parallel.",
+ evidence:"Phase 2 dose-finding RCT (2024).",
+ src:"Peer-reviewed Phase 2."},
+
+{id:"mari",name:"Maridebart cafraglutide (MariTide)",aka:"AMG 133",tier:"phase2",group:"metabolic",category:"GIPR antagonist antibody conjugated to GLP-1 peptides",isNew:true,conf:"weak",
+ tags:["Monthly dosing","Phase 2","MARITIME Phase 3"],
+ reg:"NOT approved anywhere. MARITIME Phase 3 trials are ongoing; I found no published Phase 3 efficacy results. First readouts are reported (provisionally) for 2027.",
+ pros:["Phase 2 reported up to roughly 20% average weight loss at 52 weeks (secondary reports)","Designed for infrequent, even monthly, dosing","Different strategy: blocks GIP receptor while activating GLP-1 receptor","Large Phase 3 program (about nine to ten trials) covers CV, heart failure, sleep apnea, and diabetes"],
+ cons:["No Phase 3 data","Phase 2 numbers come mostly from aggregator summaries, so treat as unverified","Unusual mechanism (GIP antagonism) with unknown long-term consequences","Tolerability at scale unknown","Antibody-peptide conjugate, not a simple peptide"],
+ synergies:[],
+ warning:null,
+ pipeline:"MARITIME-1 and MARITIME-2 and others ongoing; timing of first data conflicts across sources (late 2026 vs 2027).",
+ evidence:"Phase 2 results (Amgen, 2024 to 2025). Phase 3 status per Amgen quarterly disclosures as relayed by secondary sources.",
+ src:"Low: mostly secondary or aggregator sources with conflicting timelines. Check Amgen directly."},
+
+{id:"bimag",name:"Bimagrumab",aka:"Anti-ActRII antibody (not a peptide)",tier:"phase2",group:"metabolic",category:"Muscle-sparing activin receptor antibody",upd:true,conf:"moderate",
+ tags:["Lean mass","BELIEVE","Nature Medicine 2026"],
+ reg:"NOT approved. Originally developed by Novartis, later Versanis (acquired by Lilly); Phase 2 data published, no Phase 3 reported in my sources.",
+ pros:["BELIEVE Phase 2b (Nature Medicine, March 2026): bimagrumab + semaglutide -22.1% vs semaglutide alone -15.7% and bimagrumab alone -10.8% at 72 weeks","About 92.8% of weight lost with the combination was fat mass","Lean mass changed about -1.1 to -2.6% with the combination vs about -5.3 to -7.9% with semaglutide alone; bimagrumab alone increased lean mass by about 2.3 to 2.7%","Earlier Phase 2 in T2D with obesity (n=75, 48 weeks): fat mass -20.5%, lean mass +3.6%","Tackles the main criticism of GLP-1 drugs"],
+ cons:["Phase 2 only; Phase 3 confirmation is missing","Body-composition numbers differ by timepoint and press source (week 48 vs week 72), so check which one you are reading","Better lean-mass numbers do not prove better muscle function or fewer falls","Antibody, so injections or infusions; long-term safety unknown","Healthy-adult use is unstudied"],
+ synergies:["Semaglutide (tested in BELIEVE)","Tirzepatide","Resistance training"],
+ warning:null,
+ pipeline:"Further Lilly development expected; Phase 3 design not announced in sources reviewed.",
+ evidence:"Heymsfield et al., Nature Medicine, March 2, 2026; ADA 2025 presentation.",
+ src:"Peer-reviewed, sponsor-funded Phase 2b. Details come from the publication summary, ADA material, and trade press; exact fat-share percentages vary slightly between sources."},
+
+{id:"kiss",name:"Kisspeptin",aka:"Kisspeptin-54 / kisspeptin-10",tier:"phase2",group:"repro",category:"Hypothalamic reproductive peptide",isNew:true,conf:"weak",
+ tags:["Fertility","IVF trigger","Tachyphylaxis"],
+ reg:"NOT approved. Experimental in clinical research.",
+ pros:["Reliably stimulates gonadotropin release in healthy men and women","Phase 2 randomized IVF trigger trials (n about 53 to 62, high ovarian hyperstimulation risk) reported oocyte maturation with no moderate or severe OHSS in the studies","Restored hormone pulses in hypothalamic amenorrhea in short studies"],
+ cons:["Chronic dosing leads to tachyphylaxis (response fades) in women with hypothalamic amenorrhea","All trials are small phase 2 studies from a few groups","No formal meta-analysis or Phase 3 found","Infertility and hypogonadism treatment protocols are described as experimental in 2023 reviews","Online 'kisspeptin' sold for libido has no matching human data"],
+ synergies:[],
+ warning:null,
+ pipeline:null,
+ evidence:"Phase 2 IVF trials (e.g., NCT01667406), JCEM 2015, Seminars in Reproductive Medicine 2019 review.",
+ src:"Peer-reviewed small trials. Sample sizes are the limit."}
+,
+{id:"bpc",name:"BPC-157",aka:"Body Protection Compound-157",tier:"limited",group:"repair",category:"Synthetic 15-amino-acid peptide",upd:true,conf:"veryweak",
+ tags:["Healing","Gut","100+ rodent studies","No completed RCT","Regulatory limbo"],
+ reg:"NOT approved. Compounding status: placed in FDA 'Category 2' (sources disagree on the date, between 2023 and January 2025), removed April 15, 2026 after nominations were withdrawn (a procedural step, not a safety clearance), then reviewed by FDA's compounding advisory committee July 23 to 24, 2026, which reportedly voted 8 to 6 to recommend adding it to the 503A bulks list tied to an ulcerative colitis indication. FDA has not finalized anything, so it is still not eligible for compounding. Prohibited by WADA (S0).",
+ pros:["More than 100 rodent studies over 30 years show faster tendon, ligament, muscle, and gut healing","A 2025 systematic review found 36 studies: 35 preclinical and 1 clinical","Small human reports exist: 7 of 12 people with chronic knee pain reported relief beyond 6 months (retrospective); 12 people with interstitial cystitis reported large symptom improvement (uncontrolled)","A 2025 pilot gave IV BPC-157 up to 20 mg to two healthy adults with no adverse events","A Phase 2 placebo-controlled trial in acute hamstring strain (NCT07437547) began enrolling in February 2026; estimated primary completion February 2027"],
+ cons:["No completed, published randomized trial in humans for any indication","The small human reports are uncontrolled, so placebo effect and natural recovery cannot be separated","FDA's career staff reportedly concluded in June 2026 briefing documents that evidence was insufficient for any use (secondary reports)","No validated human dose, route, or purity standard; all dosing lore is extrapolated from rodents","Its pro-angiogenic mechanism raises a theoretical concern in people with cancer or cancer risk; there are no human data either way"],
+ synergies:["Physical therapy","Collagen-supporting nutrition"],
+ warning:"Regulatory status has moved repeatedly and is not settled. 'Removed from Category 2' does not mean legal to compound or approved. My earlier version said FDA banned it in 2024; that was inaccurate.",
+ pipeline:"NCT07437547 Phase 2 (hamstring strain) recruiting. A Phase 2 IBD study was started; results unpublished as of April 2026.",
+ evidence:"Vasireddi et al., 2025 systematic review (J Am Acad Orthop Surg / HSS). Narrative review PubMed 40789979. Regulatory timeline from legal analyses (Holt Law, Buchanan Ingersoll) and NCPA.",
+ src:"Regulatory details come from law-firm and pharmacy-association summaries plus secondary press; vote counts were consistent but were not checked against the FDA meeting record. Vendor and clinic blogs were excluded."},
+
+{id:"tb500",name:"TB-500 (thymosin beta-4 fragment)",aka:"Often confused with full-length thymosin beta-4",tier:"limited",group:"repair",category:"Actin-binding peptide fragment",upd:true,conf:"weak",
+ tags:["Healing","Dry eye (full-length)","Identity problem"],
+ reg:"NOT approved. Removed from FDA Category 2 in April 2026 (procedural). The July 2026 advisory committee reportedly voted 8 to 6 to recommend it for the bulks list, but FDA has not finalized this. One report says the substance reviewed was a seven-residue fragment, which differs from the 43-residue full-length thymosin beta-4 sold by many vendors. Prohibited by WADA.",
+ pros:["Full-length thymosin beta-4 has human trial data: a Phase 1 safety study in about 84 healthy volunteers (IV, well tolerated) and Phase 2 trials in dry eye and chronic wounds","A Phase 2 dry eye trial reported less ocular discomfort and corneal staining vs placebo","Small cardiac studies tested thymosin beta-4 to prime stem cells after heart attack","Strong animal data for tissue repair and angiogenesis"],
+ cons:["The human data belong to the full-length protein or special formulations, not the fragment sold as 'TB-500'; a 2026 review of about 80 studies reportedly found only one that tested TB-500 directly","No human trials for tendon, muscle, or sports injury","FDA's staff briefing reportedly found no published human studies of the TB-500 substance","Not approved for any injectable use; repeated-use safety unstudied","Product identity is a real risk: what is in the vial may not be what the label says"],
+ synergies:["BPC-157 is combined with it in marketed stacks, but the combination is untested"],
+ warning:"Do not assume human data for thymosin beta-4 transfers to TB-500.",
+ pipeline:null,
+ evidence:"Thymosin beta-4 reviews (PMC8228050), ClinicalTrials.gov NCT00832091 and ophthalmology trials. PCAC reporting via NCPA and Buchanan Ingersoll.",
+ src:"Trial program data are from sponsor and registry sources; the dry eye percentages come from a secondary summary. The fragment-identity point comes from a single report and needs confirmation."},
+
+{id:"ipacjc",name:"Ipamorelin and CJC-1295",aka:"GHRP + GHRH analog",tier:"limited",group:"gh",category:"Growth hormone secretagogues",upd:true,conf:"weak",
+ tags:["GH release","IGF-1","Phase 2 failure (ipamorelin)","No outcome trials"],
+ reg:"Neither is approved. Reported to remain on FDA's list of bulk substances raising safety concerns (Category 2) per secondary sources; the April 2026 removal list did not include them. Prohibited by WADA (S2).",
+ pros:["CJC-1295: a randomized, placebo-controlled human study (Teichman et al., JCEM 2006) showed dose-dependent, prolonged rises in GH and IGF-1; doses of 30 to 60 microg/kg were well tolerated","Ipamorelin was described as the first selective GH secretagogue, with GH release without large cortisol or prolactin spikes in early work","GHRH plus a GHRP produces a larger GH release than either alone in humans (shown for GHRP-2 and GHRP-6, not for this exact pair)","No serious adverse events in the CJC-1295 studies"],
+ cons:["Ipamorelin failed its only large clinical program found: a Phase 2 trial in postoperative ileus (n=117) showed no significant benefit vs placebo","No randomized trial shows better body composition, strength, or health outcomes from either compound","Claims of 2024 to 2025 studies (n=48 prospective; sleep RCT) came from commercial sites and could not be traced to primary papers, so they are excluded","Raising GH and IGF-1 can worsen glucose handling; a cancer link is theoretical, unproven in humans, and also unexcluded over long use","The synergy of GHRH + GHRP wanes with age and can fade with repeated dosing for some GHRPs"],
+ synergies:["Sleep, resistance training (physiological context, not proven additive effects)"],
+ warning:"Elevated IGF-1 is a mechanism-level cancer concern. Anyone with a cancer history or strong family history is a poor candidate by any reasonable standard.",
+ pipeline:null,
+ evidence:"CJC-1295 human study PubMed 16352683. Ipamorelin Phase 2 PubMed 25331030 (NCT00672074). GH secretagogue safety review PubMed 28400207. GHRH + GHRP synergy PubMed 10912886.",
+ src:"CJC-1295 and ipamorelin primary papers are real and peer reviewed. I corrected my earlier citation: the CJC-1295 human study is Teichman 2006, not Jette 2005."},
+
+{id:"sermo",name:"Sermorelin",aka:"GHRH(1-29)",tier:"limited",group:"gh",category:"Short GHRH analog",isNew:true,conf:"weak",
+ tags:["GHRH","Formerly approved","Compounded"],
+ reg:"Was FDA-approved (as Geref); the manufacturer withdrew it for reasons other than safety or effectiveness (per an FDA-commissioned report). Not in an approved product today; available only via compounding.",
+ pros:["Short-acting, so it keeps a more physiological GH pulse than long-acting analogs","Historical regulatory approval means real early clinical data exist","Mechanism (stimulating the pituitary) is well understood"],
+ cons:["I found no randomized trials in adults with GH deficiency in my search","Adult wellness uses (body composition, aging) are unproven","Small studies and retrospective chart reviews dominate the adult literature","Elevated IGF-1 carries the same theoretical concerns as other GH-axis agents","Compounded product quality varies"],
+ synergies:[],
+ warning:null,pipeline:null,
+ evidence:"FDA-commissioned compounding report; GH secretagogue reviews (PMC5632578).",
+ src:"Regulatory background from an FDA-related report; efficacy evidence is thin and I did not run a dedicated trial search beyond one query."},
+
+{id:"ghrps",name:"GHRP-2, GHRP-6, hexarelin",aka:"Older GH-releasing peptides",tier:"limited",group:"gh",category:"Ghrelin-receptor GH secretagogues",isNew:true,conf:"weak",
+ tags:["GH release","Appetite","Desensitization"],
+ reg:"Not approved as treatments. Prohibited by WADA (S2).",
+ pros:["Potent GH release in human physiology studies, stronger than GHRH alone in a 1997 study (6 young + 6 elderly adults)","GHRH + GHRP-2 and GHRH + GHRP-6 together are synergistic in healthy adults","Decades of mechanistic work"],
+ cons:["Less selective: prolactin, ACTH, and cortisol also rise","Hexarelin's synergy with GHRH is lost after repeated administration","A small study of GHRP-2 for five days in young men reportedly showed no IGF-1 rise","GHRP-6 is a ghrelin mimetic and increases hunger (well described, not re-verified here)","No outcome trials; reviews flag reduced insulin sensitivity"],
+ synergies:[],
+ warning:null,pipeline:null,
+ evidence:"PubMed 10912886 (GHRH + GHRP-2), 9543138 (GHRP-6 and endogenous GHRH), 28400207 (GHS review).",
+ src:"Physiology papers are real but small and old. No modern efficacy RCTs."},
+
+{id:"epit",name:"Epitalon (Epithalon)",aka:"Ala-Glu-Asp-Gly tetrapeptide",tier:"limited",group:"longevity",category:"Pineal tetrapeptide",upd:true,conf:"weak",
+ tags:["Longevity","Telomerase","One research group","Russian data"],
+ reg:"NOT approved by FDA or EMA. Removed from FDA Category 2 in April 2026; July 2026 advisory committee reportedly voted 7 to 5 (one abstention) to recommend it for the bulks list. FDA staff briefing reportedly found no human safety studies.",
+ pros:["Russian cohort studies (including 266 older adults over 2 to 3 years) report improved cardiovascular, endocrine, and immune markers","Longer follow-up cohorts (over 10 years) report lower mortality trends","A 2025 paper reports telomere lengthening in human cell lines","Mechanistically coherent with melatonin and circadian effects","Low reported adverse event rates"],
+ cons:["Nearly all human evidence comes from one research group and has not been independently replicated","The cohort studies are not blinded, placebo-controlled trials to Western standards","Telomerase activation is also how cancer cells become immortal; long-term oncology risk is unknown","No IND or regulatory review in the US or EU","Cell-line telomere data do not show lifespan or healthspan benefit in people"],
+ synergies:["Sleep and circadian hygiene"],
+ warning:"Telomerase activation is a double-edged mechanism. Long-term cancer risk from repeated use is unknown.",
+ pipeline:null,
+ evidence:"Khavinson-group cohorts; PMC12411320 (2025 cell-line study); PCAC reporting.",
+ src:"Weak: single-group human data plus in vitro work. Vote counts are from secondary reporting."},
+
+{id:"semax",name:"Semax",aka:"ACTH(4-7)-Pro-Gly-Pro",tier:"limited",group:"brain",category:"Neuropeptide",upd:true,conf:"weak",
+ tags:["Cognition","Stroke recovery","Prescription in Russia"],
+ reg:"A prescription drug in Russia (since 2011 for the indications listed there). NOT approved by FDA or EMA. Removed from FDA Category 2 in April 2026; July 2026 committee reportedly voted 8 to 5 to recommend it for the bulks list.",
+ pros:["Used clinically in Russia for stroke recovery and cognitive impairment","Small human study of intranasal dosing reported improved attention and short-term memory","Raises BDNF and NGF in animals","No notable dependence signals in the small literature"],
+ cons:["No Western randomized Phase 2 or 3 trials","Human cognition studies are small, short, and often in impaired populations rather than healthy people","Long-term safety in healthy adults is unknown","Nasal product quality and bioavailability vary","Evidence is mostly from Russian groups and not independently audited"],
+ synergies:["Selank (combination never tested)","Exercise","Sleep"],
+ warning:null,pipeline:null,
+ evidence:"Russian clinical program; PMC4757669 (Selank and Semax gene expression); PubMed 32342318.",
+ src:"Weak: small, regional, not independently replicated. Committee vote from secondary reporting."},
+
+{id:"selank",name:"Selank",aka:"Tuftsin analog",tier:"limited",group:"brain",category:"Anxiolytic neuropeptide",conf:"weak",
+ tags:["Anxiety","GAD","Russian Phase 3"],
+ reg:"A prescription product in Russia. NOT approved by FDA or EMA and was not among the peptides reviewed in July 2026.",
+ pros:["Reported to have completed Phase 3 testing in Russia for generalized anxiety and neurasthenia","Anxiolytic effect described without sedation, amnesia, or withdrawal","Possible mechanism via GABAergic gene expression and enkephalin metabolism","Mild reported side effects (nasal irritation, headache)"],
+ cons:["Phase 3 data are Russian and not replicated in Western placebo-controlled trials","Likely modest effect vs standard treatments","No long-term Western safety data","Commercial product purity is unverified","Pharmacokinetics in non-Russian populations are poorly studied"],
+ synergies:["CBT and other first-line anxiety care"],
+ warning:null,pipeline:null,
+ evidence:"Seredenin group studies; PMC4757669.",
+ src:"Weak: regional program, not independently audited."},
+
+{id:"ta1",name:"Thymosin alpha-1",aka:"Thymalfasin",tier:"limited",group:"repair",category:"Immune-modulating peptide",isNew:true,conf:"moderate",
+ tags:["Immunity","Sepsis","Large null RCT"],
+ reg:"NOT approved by FDA or EMA. Marketed as a drug in some countries outside the US and EU (for example China); check each country.",
+ pros:["Excellent safety record in the large TESTS trial","A 2025 meta-analysis of 11 RCTs (n about 1,927) found lower 28-day sepsis mortality (OR 0.73, CI 0.59 to 0.90)","Plausible immune-modulating mechanism with long clinical use in some countries"],
+ cons:["The largest and best trial, TESTS (BMJ 2025, n=1,106 sepsis patients), found no mortality benefit: 23.4% vs 24.1%, HR 0.99 (0.77 to 1.27)","The meta-analysis pools many small, lower-quality trials and includes TESTS; its own trial sequential analysis says the sample is still inadequate","Subgroup signals (age, diabetes) are exploratory","Use for 'immune boosting' in healthy people has no supporting trials","Not approved in the US"],
+ synergies:[],
+ warning:"A textbook case of small positive trials not surviving a large well-run trial.",
+ pipeline:null,
+ evidence:"TESTS trial (BMJ, January 2025); meta-analysis PMC12440967.",
+ src:"Moderate-to-strong for the null finding in sepsis; the meta-analysis is peer reviewed."},
+
+{id:"cerebro",name:"Cerebrolysin",aka:"Porcine brain-derived peptide mixture",tier:"limited",group:"brain",category:"Peptide mixture (not a single defined peptide)",isNew:true,conf:"weak",
+ tags:["Stroke","Dementia","Mixed meta-analyses"],
+ reg:"NOT approved by FDA. Used clinically in several countries.",
+ pros:["A 2025 meta-analysis of 14 placebo-controlled RCTs (n=2,884) found faster early neurological recovery after acute ischemic stroke with placebo-like safety","Many randomized trials exist, which is rare for this category"],
+ cons:["Longer-term functional outcomes were not clearly improved in the same analysis","A 2017 meta-analysis of six RCTs concluded routine use is not supported by the evidence","Vascular dementia evidence is weak per Cochrane-style review","A mixture of animal-derived peptides, not a single characterized compound","Quality and sourcing outside regulated channels is a concern"],
+ synergies:[],
+ warning:null,pipeline:null,
+ evidence:"PMC12465088 (14-RCT meta-analysis); PMC5474547 (earlier meta-analysis).",
+ src:"Two meta-analyses reach different conclusions on outcomes, which is the honest summary."},
+
+{id:"aod",name:"AOD-9604",aka:"hGH fragment 176-191 (modified)",tier:"limited",group:"gh",category:"GH-derived lipolytic fragment",upd:true,conf:"weak",
+ tags:["Fat loss","Failed Phase 2b","Marketing outran evidence"],
+ reg:"NOT approved for any indication. Development ended after the largest Phase 2b trial missed its primary endpoint.",
+ pros:["Real clinical program: about six human trials with over 900 participants","Did not raise IGF-1 or cause GH-type metabolic effects in early studies","Tolerated in Phase 1 and 2"],
+ cons:["The largest Phase 2b trial failed to reach statistical significance and development was terminated in 2007","No meaningful fat-loss effect demonstrated in humans at tested doses","Cartilage-repair claims come from a rabbit model only","Still sold as a 'fat loss peptide' despite the failed program","Moved here from my earlier 'preclinical' category because human trials did exist"],
+ synergies:[],
+ warning:"A negative clinical program is stronger evidence than most marketing claims.",
+ pipeline:null,
+ evidence:"PubMed 11146367 and 11713213 (early human studies); program history summaries.",
+ src:"Weak: program outcomes come from published early studies and secondary summaries."},
+
+{id:"mt2",name:"Melanotan II",aka:"MT-II",tier:"limited",group:"repro",category:"Non-selective melanocortin agonist",upd:true,conf:"veryweak",
+ tags:["Tanning","Libido","Not approved","Safety concerns"],
+ reg:"NOT approved anywhere. Removed from FDA Category 2 in April 2026 (procedural) but was not reviewed by the advisory committee and is not eligible for compounding.",
+ pros:["A small Phase 1 study (Dorr et al., 1996, n=20) showed skin darkening and sexual arousal effects","The research that led to the approved drug bremelanotide"],
+ cons:["Never advanced beyond small early studies; the developer pursued the more selective bremelanotide instead","Nausea and flushing are common at higher doses","Case reports describe serious systemic toxicity (for example PubMed 23121206, with rhabdomyolysis)","Darkening or changes in moles can complicate melanoma detection","Illicit products have no quality control"],
+ synergies:[],
+ warning:"If tanning or libido is the goal, there is no safe unapproved route. Bremelanotide (Vyleesi) is the studied, approved option for one indication.",
+ pipeline:null,
+ evidence:"PubMed 8637402 (Phase 1); case reports; PMC11664455 (melanocortin-1 review).",
+ src:"Very weak: tiny early studies plus case reports."},
+
+{id:"dsip",name:"DSIP (emideltide)",aka:"Delta sleep-inducing peptide",tier:"limited",group:"brain",category:"Neuropeptide",upd:true,conf:"veryweak",
+ tags:["Sleep","Inconsistent","Committee rejected"],
+ reg:"NOT approved. Removed from FDA Category 2 in April 2026. It was the one peptide the July 2026 advisory committee did NOT recommend (reported 6 to 7 against).",
+ pros:["Small human studies in insomnia reported increased slow-wave sleep","An endogenous neuropeptide","Few side effects in the small studies"],
+ cons:["Results are inconsistent and many studies failed to replicate the sleep benefit","A 2006 review (PubMed 16539679) called DSIP 'a still unresolved riddle'; its mechanism remains unclear","Very short half-life; delivery is difficult","Human studies are tiny (under 20 people) and often weakly controlled","The only regulatory body to look at it recently said no"],
+ synergies:["Sleep hygiene is the foundation"],
+ warning:null,pipeline:null,
+ evidence:"PubMed 6145137, 3583493, 1299794, 16539679; PCAC reporting.",
+ src:"Very weak. Note correction: the 'unresolved riddle' review is from 2006, not 1986 as in my earlier version."},
+
+{id:"ll37",name:"LL-37 (cathelicidin)",aka:"Human antimicrobial peptide",tier:"limited",group:"repair",category:"Antimicrobial and immune peptide",upd:true,conf:"weak",
+ tags:["Wound healing","Topical Phase 2b","Immune"],
+ reg:"NOT approved. Removed from FDA Category 2 in April 2026 (procedural); not reviewed by the committee.",
+ pros:["A human topical Phase 1/2 study in venous leg ulcers showed faster healing at 0.5 mg/mL (p=0.003)","Strong in vitro antimicrobial and wound-healing biology","Endogenous peptide; vitamin D raises its natural production"],
+ cons:["The Phase IIb trial (HEAL LL-37) did not show significant benefit in the full population; only a post hoc subgroup of larger wounds (10 cm2 or more) improved, and a confirmatory trial is needed","No data at all for injected or systemic use","Pro-inflammatory in some diseases (it is elevated in psoriatic skin)","The highest tested concentration (3.2 mg/mL) did not beat placebo in earlier work","Moved here from 'preclinical' because human topical trials exist"],
+ synergies:["Vitamin D status (raises endogenous LL-37)"],
+ warning:"Injectable use has no human data and a plausible autoimmune downside.",
+ pipeline:null,
+ evidence:"HEAL LL-37 Phase IIb (PubMed 34687253); Phase I/II (PubMed 25041740).",
+ src:"Peer-reviewed, but the key trial was negative on its primary analysis."},
+
+{id:"ghkcu",name:"GHK-Cu",aka:"Copper tripeptide",tier:"limited",group:"repair",category:"Copper-binding tripeptide",upd:true,conf:"weak",
+ tags:["Skin","Topical","No injectable RCT"],
+ reg:"Topical use is common in cosmetics. Injectable GHK-Cu was removed from FDA Category 2 in April 2026 (procedural) and is not on the approved compounding list.",
+ pros:["Endogenous peptide","Collagen stimulation shown in human cell cultures","Some topical RCT-level skin data (wrinkles, firmness)","Long cosmetic safety record"],
+ cons:["Injectable use has zero human RCTs","Topical results do not transfer to injection","Copper homeostasis is tightly regulated; excess copper is toxic","Systemic effects are from animals only","Impurity and immune reaction risks in unregulated injectables"],
+ synergies:["Retinoids, vitamin C, sunscreen (topical context)"],
+ warning:null,pipeline:null,
+ evidence:"In vitro human cell data; topical trials; animal wound studies.",
+ src:"Weak to moderate for topical, none for injection."},
+
+{id:"mots",name:"MOTS-c",aka:"Mitochondria-derived peptide",tier:"preclinical",group:"longevity",category:"Mitochondria-encoded peptide",upd:true,conf:"veryweak",
+ tags:["Metabolism","Aging","Only an analog tested in humans"],
+ reg:"NOT approved. Removed from FDA Category 2 in April 2026; July 2026 committee reportedly voted 7 to 5 to recommend it for the bulks list, though FDA staff reportedly found no human safety studies.",
+ pros:["Circulating levels fall with age and are lower in type 2 diabetes (observational human data)","Rodent studies show improved insulin sensitivity via AMPK","Exercise raises endogenous levels","An analog (CB4211) completed a Phase 1a/1b human study: well tolerated, mostly mild injection-site reactions; company reported ALT/AST reductions in 20 obese people with fatty liver after four weeks"],
+ cons:["No human intervention trial of native MOTS-c exists","CB4211 is a modified analog, results are company-reported, and the registry page shows no posted results","Human levels data are correlational","No established dose, route, or long-term safety","Several 'longevity' claims extrapolate from mice"],
+ synergies:["Exercise","Caloric restriction"],
+ warning:null,pipeline:null,
+ evidence:"Cell Metabolism 2015; PMC9854231 review; CohBar Phase 1a/1b release (NCT03998514).",
+ src:"Mechanistic papers are peer reviewed; the human analog study is a press release."},
+
+{id:"kpv",name:"KPV",aka:"Alpha-MSH fragment (Lys-Pro-Val)",tier:"preclinical",group:"repair",category:"Anti-inflammatory tripeptide",isNew:true,conf:"veryweak",
+ tags:["Gut inflammation","Mouse colitis","Vendor hype"],
+ reg:"NOT approved. Removed from FDA Category 2 in April 2026; July 2026 committee reportedly voted 8 to 6 to recommend it for the bulks list even though FDA staff reportedly identified no human studies.",
+ pros:["Anti-inflammatory effects in two mouse colitis models","Taken up by the intestinal peptide transporter PepT1, a plausible oral route for gut disease","Very small molecule"],
+ cons:["I found no verifiable human efficacy trial of KPV itself","The only controlled human trial found tested a different molecule, K(D)PT, in a small Phase IIa study with a very high placebo response","Commercial sites describe human pilot studies with numbers I could not trace to any authoritative source, so I excluded them","Dosing and safety in humans are unknown","The rationale rests on animals"],
+ synergies:[],
+ warning:null,pipeline:null,
+ evidence:"PubMed 18061177 (PepT1 uptake); mouse colitis papers; K(D)PT Phase IIa (EU register 2011-002462-20).",
+ src:"Very weak. This card shows why vendor-reported 'human data' should be treated as unverified."},
+
+{id:"dihexa",name:"Dihexa",aka:"PNB-0408",tier:"preclinical",group:"brain",category:"HGF/MET receptor agonist",upd:true,conf:"none",
+ tags:["Cognition","No human data","MET oncogenic pathway"],
+ reg:"NOT approved. Removed from FDA Category 2 in April 2026 (procedural); not reviewed by the committee. FDA has said it has not identified human exposure data.",
+ pros:["Crosses the blood-brain barrier in rodents","Boosts synapse formation and rodent memory performance","Interesting neurodegeneration hypothesis"],
+ cons:["Zero human studies of any kind","HGF/MET signaling drives tumor growth and metastasis in several cancers, so cancer risk is a serious theoretical concern","No Phase 1 safety data","Potency claims versus BDNF come from rodent models only","Sold as a research chemical with no clinical validation"],
+ synergies:[],
+ warning:"No human safety data and a mechanism that overlaps with cancer growth pathways. Do not self-administer.",
+ pipeline:null,
+ evidence:"Washington State University rodent studies; FDA statement of no human exposure data.",
+ src:"No human evidence exists."},
+
+{id:"humanin",name:"Humanin",aka:"Mitochondria-derived peptide",tier:"preclinical",group:"longevity",category:"Cytoprotective peptide",conf:"veryweak",
+ tags:["Neuroprotection","Aging biomarker"],
+ reg:"NOT approved; no human development program announced.",
+ pros:["Higher circulating levels in centenarians and their offspring (observational)","Neuroprotection against amyloid toxicity in vitro","Insulin-sensitizing and anti-apoptotic effects in animals"],
+ cons:["No human intervention trial","Observational links are confounded by genetics and lifestyle","Blood-brain barrier penetration in humans is unknown","No dose, route, or safety data","Not in any regulatory review"],
+ synergies:["Exercise"],
+ warning:null,pipeline:null,
+ evidence:"JCI mitochondria-derived peptide review (2022); in vitro and rodent work.",
+ src:"Very weak: no human intervention data."}
+];
+
+const GROUP_LABELS={metabolic:"Weight and metabolic",gh:"GH axis",repair:"Repair and immune",brain:"Brain and sleep",longevity:"Longevity and mito",repro:"Sexual and repro"};
+
+const stacks=[
+{id:"wolverine",name:"Wolverine stack",aka:"BPC-157 + TB-500",comps:["bpc","tb500"],tier:"untested",
+ rationale:"BPC-157 is promoted for local tissue repair and TB-500 for cell migration and angiogenesis, so the pitch is that two repair mechanisms add up.",
+ combo:"No controlled human or animal study of the combination was found. The 'synergy' claim is an inference from two separate mechanisms.",
+ comps_ev:"BPC-157: more than 100 rodent studies, no completed human RCT. TB-500: the human data belong to full-length thymosin beta-4 (eye and wound programs), not the fragment.",
+ risks:["Doubles the unknowns: two compounds with no validated human dose, purity standard, or long-term safety","Both promote angiogenesis in models, which is a theoretical concern in anyone with cancer or cancer risk","Product identity risk is highest for TB-500","Both prohibited by WADA"],
+ reg:"Neither is approved. FDA has not finalized the compounding status of either after the July 2026 advisory committee (see each card).",
+ bottom:"The most popular stack in the category has the least direct evidence behind it as a pair. It is a hypothesis, not a tested protocol.",
+ src:"No primary source exists for the combination. Component evidence is detailed on each card."},
+
+{id:"glow",name:"GLOW stack",aka:"GHK-Cu + BPC-157 + TB-500",comps:["ghkcu","bpc","tb500"],tier:"untested",
+ rationale:"Marketed as a skin and tissue repair blend: copper peptide for collagen, plus the two repair peptides above.",
+ combo:"Never studied together in humans or animals as far as I could find.",
+ comps_ev:"GHK-Cu has topical skin data and no injectable RCTs; BPC-157 and TB-500 as above.",
+ risks:["Three unvalidated injectables multiply the uncertainty","Copper handling is tightly regulated and excess is toxic","Blends sold as single vials add a dose-accuracy problem on top of the purity problem"],
+ reg:"Components have separate and unsettled regulatory status.",
+ bottom:"The topical GHK-Cu skin data cannot be borrowed to support an injected three-way blend.",
+ src:"Marketing-derived stack; no primary literature on the blend."},
+
+{id:"klow",name:"KLOW stack",aka:"GLOW + KPV",comps:["ghkcu","bpc","tb500","kpv"],tier:"untested",
+ rationale:"Adds an anti-inflammatory tripeptide to GLOW, aiming at inflammation as well as repair.",
+ combo:"No studies of any kind on the combination.",
+ comps_ev:"KPV has mouse colitis data and no verifiable human efficacy trial; the rest as above.",
+ risks:["Four compounds, each with weak or no human evidence","Any adverse effect cannot be attributed to a component","Vendor claims of human KPV pilots could not be traced to sources"],
+ reg:"No component is approved. The July 2026 committee reportedly voted to recommend several of them, but FDA has not acted.",
+ bottom:"This is a marketing bundle, not an evidence-based protocol.",
+ src:"Marketing-derived; no primary literature."},
+
+{id:"cjcipa",name:"CJC-1295 + Ipamorelin",aka:"GHRH analog + selective GHRP",comps:["ipacjc"],tier:"physio",
+ rationale:"GHRH plus a ghrelin-receptor agonist stimulates GH release through two pathways, and GHRH + GHRP combinations are synergistic in human physiology studies.",
+ combo:"Synergy is shown for GHRH + GHRP-2 or GHRP-6 in healthy adults. For this exact pair I found no controlled trial; a 2024 n=48 study and a 2025 sleep RCT cited on commercial sites could not be traced to primary papers and are excluded.",
+ comps_ev:"CJC-1295 has one randomized placebo-controlled human study (Teichman 2006). Ipamorelin failed a Phase 2 trial in postoperative ileus (n=117).",
+ risks:["Raises GH and IGF-1 with no outcome trials; theoretical cancer and glucose concerns","Ipamorelin's only large trial was negative","Prohibited by WADA","Synergy fades with age and repeated dosing for some GHRPs"],
+ reg:"Neither approved; compounding status unsettled and reported as still restricted.",
+ bottom:"The physiology is real; evidence that the combination improves any health outcome is absent.",
+ src:"Primary papers for components; none for the pair."},
+
+{id:"semaselank",name:"Semax + Selank",aka:"Russian neuropeptide pair",comps:["semax","selank"],tier:"untested",
+ rationale:"Semax is pitched for focus and Selank for anxiety, so the combination is sold as calm focus.",
+ combo:"No combination trial found.",
+ comps_ev:"Both have regional (Russian) clinical use and small studies; neither has Western placebo-controlled Phase 2 or 3 data.",
+ risks:["Evidence is regional and not independently audited","Nasal product quality and bioavailability vary","Long-term safety in healthy adults unknown"],
+ reg:"Prescription in Russia only; not approved by FDA or EMA.",
+ bottom:"Two weakly supported compounds do not make one well-supported stack.",
+ src:"Component literature only."},
+
+{id:"cagrisema",name:"CagriSema",aka:"Cagrilintide + semaglutide",comps:["cagrisema"],tier:"tested",
+ rationale:"Amylin analog plus GLP-1 agonist: two complementary appetite pathways in one product.",
+ combo:"Tested in randomized Phase 3 trials as a fixed-dose combination; regulatory filing status is on the card.",
+ comps_ev:"Semaglutide has the largest peptide evidence base; cagrilintide has Phase 2 and 3 data.",
+ risks:["GI side effects are common","Lean mass loss similar to other incretin drugs","Long-term outcome data still pending"],
+ reg:"Not yet approved as of the data date; see the card for filing status.",
+ bottom:"An example of a stack done properly: a defined product, randomized trials, regulatory review.",
+ src:"Company and journal sources listed on the card."},
+
+{id:"bimasema",name:"Bimagrumab + semaglutide",aka:"Muscle-sparing combination",comps:["bimag","sema"],tier:"tested",
+ rationale:"Bimagrumab blocks activin type II receptors to preserve or build muscle while semaglutide drives fat loss.",
+ combo:"Tested in the Phase 2b BELIEVE trial, which reported greater fat loss and preserved lean mass versus semaglutide alone. It is a Phase 2 result, not a large outcome trial.",
+ comps_ev:"Semaglutide: extensive. Bimagrumab: Phase 2 across several programs; not approved.",
+ risks:["Bimagrumab is investigational and not available legitimately outside trials","Muscle spasms and other effects were reported in trials","Functional benefit of preserved lean mass is not yet shown"],
+ reg:"Bimagrumab is not approved.",
+ bottom:"Promising and properly tested, but still early. Do not extrapolate to gray-market versions.",
+ src:"Trial reports on the bimagrumab card."},
+
+{id:"bpckpv",name:"BPC-157 + KPV gut stack",aka:"Gut-focused pair",comps:["bpc","kpv"],tier:"untested",
+ rationale:"BPC-157 for mucosal repair and KPV for inflammation, marketed for inflammatory bowel conditions.",
+ combo:"No study of the pair.",
+ comps_ev:"BPC-157 has rodent colitis data and a small Phase 2 IBD effort with unpublished results; KPV has mouse data only.",
+ risks:["Inflammatory bowel disease has effective approved treatments; delaying them carries real risk","No verified human dosing for either"],
+ reg:"Neither approved; BPC-157 was reportedly recommended for the bulks list tied to an ulcerative colitis indication, but FDA has not finalized.",
+ bottom:"IBD is a case where an unproven stack can displace proven care. Talk to a gastroenterologist.",
+ src:"Component evidence only."}
+];
+
+const changes=[
+{h:"New in this version",items:[
+ "Stacks tab with eight combinations, each rated by whether the combination itself was ever tested.",
+ "New peptides: pipeline and newer incretins (see the Phase 2 and 3 groups), thymosin alpha-1, Cerebrolysin, KPV, sermorelin, GHRP-2/GHRP-6/hexarelin, Dihexa, Humanin, and more.",
+ "Confidence rating and a source-quality note on every card.",
+ "Regulatory snapshot for each compound, including the 2026 FDA compounding developments.",
+ "Full disclaimer, linked from the top banner."]},
+{h:"Regulatory updates since the previous version",items:[
+ "Orforglipron moved to approved after FDA action.",
+ "FDA ordered a class-wide GLP-1 label update on NAION (optic nerve) risk in November 2026.",
+ "FDA removed a batch of peptides from compounding Category 2 on April 15, 2026 (a procedural step) and its advisory committee reviewed them July 23 to 24, 2026; recommendations are non-binding and FDA had not finalized as of the data date.",
+ "DSIP was the one reviewed peptide the committee did not recommend."]},
+{h:"Corrections to my earlier versions",items:[
+ "I stated that FDA banned BPC-157 from compounding in 2024. That was inaccurate: the Category 2 timing is reported inconsistently, it was removed in April 2026, and a committee vote followed in July 2026.",
+ "Mazdutide's NEJM paper was labeled Phase 2; it is the Phase 3 GLORY-1 trial (n=610).",
+ "The CJC-1295 human study is Teichman et al., JCEM 2006, not 'Jette 2005'.",
+ "The 'DSIP unresolved riddle' review is from 2006, not 1986.",
+ "A 2024 n=48 ipamorelin + CJC study and a 2025 sleep RCT came only from commercial or secondary sites; removed as unverified.",
+ "AOD-9604, Melanotan II, DSIP, LL-37, and GHK-Cu were mis-tiered as 'no human data'; they have human data (mostly negative, small, or topical) and now sit in 'Limited'.",
+ "A Melanotan hypertensive crisis claim came from a vendor page; replaced with a peer-reviewed systemic toxicity case report."]}
+];
+
+const sources=[
+{t:"Eli Lilly press releases: retatrutide TRIUMPH-1, TRIUMPH-2, TRIUMPH-3",u:"https://investor.lilly.com/news-releases"},
+{t:"FDA: compounding and the bulk drug substances lists",u:"https://www.fda.gov/drugs/human-drug-compounding"},
+{t:"FDA: Pharmacy Compounding Advisory Committee meeting materials",u:"https://www.fda.gov/advisory-committees/advisory-committee-calendar"},
+{t:"NCPA coverage of the July 2026 compounding advisory committee",u:"https://ncpa.org"},
+{t:"Buchanan Ingersoll & Rooney: peptide compounding analysis",u:"https://www.bipc.com"},
+{t:"Holt Law: BPC-157 regulatory timeline",u:"https://www.holtlaw.com"},
+{t:"PubMed 16352683: CJC-1295 human study (Teichman et al., JCEM 2006)",u:"https://pubmed.ncbi.nlm.nih.gov/16352683/"},
+{t:"PubMed 25331030: ipamorelin Phase 2 in postoperative ileus",u:"https://pubmed.ncbi.nlm.nih.gov/25331030/"},
+{t:"PubMed 28400207: growth hormone secretagogue safety review",u:"https://pubmed.ncbi.nlm.nih.gov/28400207/"},
+{t:"PubMed 10912886: GHRH + GHRP-2 synergy",u:"https://pubmed.ncbi.nlm.nih.gov/10912886/"},
+{t:"PubMed 16539679: DSIP review (2006)",u:"https://pubmed.ncbi.nlm.nih.gov/16539679/"},
+{t:"PubMed 23121206: melanotan systemic toxicity case",u:"https://pubmed.ncbi.nlm.nih.gov/23121206/"},
+{t:"PubMed 8637402: Melanotan II Phase 1",u:"https://pubmed.ncbi.nlm.nih.gov/8637402/"},
+{t:"PubMed 34687253: LL-37 Phase IIb (HEAL LL-37)",u:"https://pubmed.ncbi.nlm.nih.gov/34687253/"},
+{t:"PubMed 18061177: KPV and PepT1",u:"https://pubmed.ncbi.nlm.nih.gov/18061177/"},
+{t:"PMC12440967: thymosin alpha-1 sepsis meta-analysis",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC12440967/"},
+{t:"PMC12465088: Cerebrolysin in acute ischemic stroke, meta-analysis",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC12465088/"},
+{t:"PMC8228050: thymosin beta-4 review",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC8228050/"},
+{t:"PMC4757669: Selank and Semax gene expression",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC4757669/"},
+{t:"ClinicalTrials.gov NCT07437547: BPC-157 hamstring strain Phase 2",u:"https://clinicaltrials.gov/study/NCT07437547"},
+{t:"ClinicalTrials.gov NCT03998514: CB4211 (MOTS-c analog)",u:"https://clinicaltrials.gov/study/NCT03998514"},
+{t:"BMJ 2025: TESTS trial of thymosin alpha-1 in sepsis",u:"https://www.bmj.com"},
+{t:"NEJM: SELECT, SURMOUNT, and mazdutide GLORY-1 reports",u:"https://www.nejm.org"}
+];
+
+const DISCLAIMER="Educational information only. This page is not medical, legal, or financial advice, and it does not recommend, endorse, or instruct the use of any substance. Most compounds here are not approved for the uses discussed. Many are sold as research chemicals with no quality control, so identity, purity, sterility, and dose can differ from the label, and contamination or wrong dosing can cause serious harm. Animal and cell-culture results often fail to translate to people. Regulatory status changed repeatedly in 2026 and may have changed again since December 12, 2026; check current sources. No dosing or protocols are given on purpose. Pregnancy, breastfeeding, cancer or cancer risk, diabetes, heart, kidney, liver, and eye conditions, and adolescents all call for specific medical supervision. Several substances are prohibited in competitive sport under WADA rules. Evidence ratings are my own good-faith summary of the sources linked, not a systematic review, and may contain errors; verify anything that matters against the primary sources. Speak with a licensed clinician before making any health decision.";
+
+const TIER_LABEL={approved:"Approved",phase3:"Phase 3",phase2:"Phase 1/2",limited:"Limited human data",preclinical:"No human data"};
+const TIER_ORDER=["approved","phase3","phase2","limited","preclinical"];
+const STACK_LABEL={tested:"Tested in RCTs",physio:"Rationale only",untested:"Never tested"};
+const CONF_LABEL={strong:"Evidence: strong",moderate:"Evidence: moderate",weak:"Evidence: weak",veryweak:"Evidence: very weak",none:"Evidence: none"};
+
+let view="peptides",tierF="all",groupF="all",stackF="all",activeKey=null;
+const byId=id=>peptides.find(p=>p.id===id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function resetActive(){
+  if(activeKey){const w=document.getElementById("wrap-"+activeKey);if(w)w.classList.remove("flip");}
+  activeKey=null;
+}
+function cardClick(key){
+  if(activeKey===key){openModal(key);}
+  else{resetActive();activeKey=key;const w=document.getElementById("wrap-"+key);if(w)w.classList.add("flip");}
+}
+function pCard(p){
+  const k="p-"+p.id;
+  const pr=p.pros.slice(0,2).map(x=>`<div class="br"><span class="bp">+</span><span>${esc(x)}</span></div>`).join("");
+  const cn=p.cons.slice(0,2).map(x=>`<div class="br"><span class="bn">-</span><span>${esc(x)}</span></div>`).join("");
+  return `<div class="wrap" id="wrap-${k}" onclick="cardClick('${k}')"><div class="inner">
+  <div class="front"><div><div class="nm">${esc(p.name)}${p.isNew?'<span class="newtag">new</span>':''}${(!p.isNew&&p.upd)?'<span class="updtag">updated</span>':''}</div><div class="aka">${esc(p.aka||"")}</div><div class="cat">${esc(p.category)}</div></div>
+  <div class="ft"><span class="badge b-${p.tier}">${TIER_LABEL[p.tier]}</span><span class="cf cf-${p.conf}">${CONF_LABEL[p.conf]}</span></div></div>
+  <div class="back"><div class="bl">Pros</div>${pr}<div class="bl">Cons</div>${cn}<div class="bm">Tap again for full details</div></div>
+  </div></div>`;
+}
+function sCard(s){
+  const k="s-"+s.id;
+  const names=s.comps.map(c=>byId(c)?byId(c).name:c).join(", ");
+  return `<div class="wrap" id="wrap-${k}" onclick="cardClick('${k}')"><div class="inner">
+  <div class="front"><div><div class="nm">${esc(s.name)}</div><div class="aka">${esc(s.aka)}</div><div class="cat">${esc(names)}</div></div>
+  <div class="ft"><span class="badge b-${s.tier}">${STACK_LABEL[s.tier]}</span></div></div>
+  <div class="back"><div class="bl">Rationale</div><div class="br"><span>${esc(s.rationale)}</span></div><div class="bl">Combination evidence</div><div class="br"><span>${esc(s.combo)}</span></div><div class="bm">Tap again for full details</div></div>
+  </div></div>`;
+}
+function renderPeptides(){
+  const q=document.getElementById("search").value.trim().toLowerCase();
+  const list=peptides.filter(p=>(tierF==="all"||p.tier===tierF)&&(groupF==="all"||p.group===groupF)&&(!q||[p.name,p.aka,p.category,(p.tags||[]).join(" ")].join(" ").toLowerCase().includes(q)));
+  resetActive();
+  document.getElementById("count").textContent=list.length+" of "+peptides.length+" compounds";
+  let h="";
+  if(!list.length)h='<div class="none">No matches.</div>';
+  TIER_ORDER.forEach(t=>{
+    const g=list.filter(p=>p.tier===t);
+    if(g.length){h+=`<div class="div">${TIER_LABEL[t]} (${g.length})</div>`+g.map(pCard).join("");}
+  });
+  document.getElementById("grid").innerHTML=h;
+}
+function renderStacks(){
+  const list=stacks.filter(s=>stackF==="all"||s.tier===stackF);
+  resetActive();
+  document.getElementById("sgrid").innerHTML=list.length?list.map(sCard).join(""):'<div class="none">No matches.</div>';
+}
+function renderChanges(){
+  document.getElementById("v-changes").innerHTML=changes.map(c=>`<div class="panel"><h3>${esc(c.h)}</h3><ul>${c.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div>`).join("");
+}
+function setView(v){
+  view=v;resetActive();
+  ["peptides","stacks","changes"].forEach(n=>{
+    document.getElementById("v-"+n).style.display=(n===v)?"block":"none";
+    document.getElementById("tab-"+n).classList.toggle("on",n===v);
+  });
+}
+function chipSet(el,attr){el.parentNode.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));el.classList.add("on");}
+function setTier(t,el){tierF=t;chipSet(el);renderPeptides();}
+function setGroup(g,el){groupF=g;chipSet(el);renderPeptides();}
+function setStackTier(s,el){stackF=s;chipSet(el);renderStacks();}
+function onSearch(){renderPeptides();}
+
+function list(items,cls,sym){return items.map(x=>`<div class="mr"><span class="${cls}">${sym}</span><span>${esc(x)}</span></div>`).join("");}
+function openModal(key){
+  const isS=key.startsWith("s-");const id=key.slice(2);
+  let h="";
+  if(!isS){
+    const p=byId(id);if(!p)return;
+    h=`<div class="mn">${esc(p.name)}</div><div class="ma">${esc(p.aka||"")}</div><div class="mc">${esc(p.category)}</div>
+    <div class="mb"><span class="badge b-${p.tier}">${TIER_LABEL[p.tier]}</span><span class="cf cf-${p.conf}">${CONF_LABEL[p.conf]}</span>${p.isNew?'<span class="newtag">new</span>':''}${(!p.isNew&&p.upd)?'<span class="updtag">updated</span>':''}</div>
+    <div>${(p.tags||[]).map(t=>`<span class="chipx" style="background:var(--card);color:var(--t2)">${esc(t)}</span>`).join("")}</div>
+    <div class="box bx-r"><b>Regulatory snapshot.</b> ${esc(p.reg)}</div>
+    <div class="ms">What the evidence supports</div>${list(p.pros,"mp","+")}
+    <div class="ms">Limits and risks</div>${list(p.cons,"mg","-")}`;
+    if(p.synergies&&p.synergies.length)h+=`<div class="ms">Works well with</div><div>${p.synergies.map(x=>`<span class="chipx">${esc(x)}</span>`).join("")}</div>`;
+    if(p.pipeline)h+=`<div class="ms">Pipeline</div><div class="mr"><span class="mi">i</span><span>${esc(p.pipeline)}</span></div>`;
+    if(p.warning)h+=`<div class="box bx-w"><b>Warning.</b> ${esc(p.warning)}</div>`;
+    h+=`<div class="ms">Key sources</div><div class="mr"><span class="mi">i</span><span>${esc(p.evidence)}</span></div><div class="box bx-s"><b>Source quality.</b> ${esc(p.src)}</div>`;
+  }else{
+    const s=stacks.find(x=>x.id===id);if(!s)return;
+    h=`<div class="mn">${esc(s.name)}</div><div class="ma">${esc(s.aka)}</div>
+    <div class="mb" style="margin-top:10px"><span class="badge b-${s.tier}">${STACK_LABEL[s.tier]}</span></div>
+    <div class="ms">Components (tap to open)</div><div>${s.comps.map(c=>byId(c)?`<button class="chipx" onclick="openFromChip('p-${c}')">${esc(byId(c).name)}</button>`:"").join("")}</div>
+    <div class="ms">Why people stack them</div><div class="mr"><span class="mi">i</span><span>${esc(s.rationale)}</span></div>
+    <div class="ms">Evidence for the combination</div><div class="mr"><span class="mi">i</span><span>${esc(s.combo)}</span></div>
+    <div class="ms">Evidence for the components</div><div class="mr"><span class="mi">i</span><span>${esc(s.comps_ev)}</span></div>
+    <div class="ms">Risks</div>${list(s.risks,"mg","-")}
+    <div class="box bx-r"><b>Regulatory snapshot.</b> ${esc(s.reg)}</div>
+    <div class="box bx-p"><b>Bottom line.</b> ${esc(s.bottom)}</div>
+    <div class="box bx-s"><b>Source quality.</b> ${esc(s.src)}</div>`;
+  }
+  document.getElementById("mc").innerHTML=h;
+  document.getElementById("ov").classList.add("open");
+  document.querySelector(".modal").scrollTop=0;
+}
+function openFromChip(key){openModal(key);}
+function openDisclaimer(){
+  document.getElementById("mc").innerHTML=`<div class="mn">Disclaimer</div><div class="mc">Please read before using anything on this page</div><div class="box bx-w" style="margin-top:0">${esc(DISCLAIMER)}</div>`;
+  document.getElementById("ov").classList.add("open");
+  document.querySelector(".modal").scrollTop=0;
+}
+function closeModal(){document.getElementById("ov").classList.remove("open");resetActive();}
+function ovClick(e){if(e.target.id==="ov")closeModal();}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+
+document.getElementById("foot-disc").textContent=DISCLAIMER;
+document.getElementById("srclist").innerHTML=sources.map(s=>`<li><a href="${s.u}" target="_blank" rel="noopener" style="color:var(--blue-t)">${esc(s.t)}</a></li>`).join("");
+renderPeptides();renderStacks();renderChanges();
+</script>
+</body>
+</html>
